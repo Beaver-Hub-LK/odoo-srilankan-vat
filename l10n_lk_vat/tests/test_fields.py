@@ -73,6 +73,22 @@ class TestL10nLkFields(L10nLkVatCommon):
         invoice.invalidate_recordset()
         self.assertTrue(invoice.l10n_lk_print_as_tax_invoice)
 
+    def test_print_as_tax_invoice_draft_follows_customer_tin_change(self):
+        draft = self._make_invoice("out_invoice", partner=self.partner_novat)
+        posted = self._make_invoice("out_invoice", partner=self.partner_novat)
+        posted.action_post()
+        self.partner_novat.vat = "123456789"
+        self.assertTrue(draft.l10n_lk_print_as_tax_invoice)
+        self.assertFalse(posted.l10n_lk_print_as_tax_invoice)  # issued documents never change
+        self.partner_novat.vat = False
+        self.assertFalse(draft.l10n_lk_print_as_tax_invoice)
+
+    def test_print_as_tax_invoice_duplicate_uses_current_customer_tin(self):
+        invoice = self._make_invoice("out_invoice", partner=self.partner_novat)
+        invoice.action_post()
+        self.partner_novat.vat = "123456789"
+        self.assertTrue(invoice.copy().l10n_lk_print_as_tax_invoice)
+
     def test_print_as_tax_invoice_is_user_editable(self):
         invoice = self._make_invoice("out_invoice")
         invoice.l10n_lk_print_as_tax_invoice = False

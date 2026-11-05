@@ -82,12 +82,126 @@ class ResCompany(models.Model):
         "disclosed separately.",
     )
 
+    # ── Social Security Contribution Levy (SSCL Act No. 25 of 2022) ─────────
+    l10n_lk_sscl_enabled = fields.Boolean(
+        string="Charge SSCL on Sales",
+        help="Adds the Social Security Contribution Levy to customer invoices as its own tax line. "
+        "VAT is then computed on the value including SSCL.",
+    )
+    l10n_lk_sscl_rate = fields.Float(
+        string="SSCL Rate (%)",
+        default=2.5,
+        digits=(5, 3),
+        help="Rate charged on the invoice. The statutory levy is 2.5%.",
+    )
+    l10n_lk_sscl_liable_percent = fields.Float(
+        string="SSCL Liable Turnover (%)",
+        default=85.0,
+        digits=(5, 2),
+        help="Share of turnover liable to SSCL when the levy payable is estimated: manufacturers 85%, "
+        "wholesale / retail 50% (registered distributors 25%), services and importers 100%.",
+    )
+    l10n_lk_sscl_tax_id = fields.Many2one(
+        "account.tax", string="SSCL Sales Tax", readonly=True, copy=False, check_company=True
+    )
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {"l10n_lk_sscl_enabled", "l10n_lk_sscl_rate"} & set(vals):
+            self.filtered("l10n_lk_sscl_enabled")._l10n_lk_sscl_setup()
+        return res
+
+    def _l10n_lk_sscl_setup(self):
+        """Create (or re-rate) the SSCL sales tax, with its own tax group and payable account.
+
+        The tax is applied before VAT and affects the base of the taxes that follow,
+        so VAT is charged on value + SSCL.
+        """
+        for company in self:
+            company = company.with_company(company)
+            rate = company.l10n_lk_sscl_rate
+            name = _("SSCL %s%%", f"{rate:g}")
+            tax = company.l10n_lk_sscl_tax_id
+            if tax:
+                if tax.amount != rate:
+                    tax.write({"amount": rate, "name": name, "invoice_label": name})
+                continue
+            Account = company.env["account.account"]
+            account = Account.search(
+                [("company_ids", "in", company.ids), ("name", "=", "SSCL Payable")], limit=1
+            ) or Account.create(
+                {
+                    "name": "SSCL Payable",
+                    "code": company._l10n_lk_sscl_free_code(),
+                    "account_type": "liability_current",
+                    "company_ids": [(6, 0, company.ids)],
+                }
+            )
+            group = company.env["account.tax.group"].create(
+                {
+                    "name": "SSCL",
+                    "company_id": company.id,
+                    "country_id": company.account_fiscal_country_id.id,
+                    "sequence": 0,
+                }
+            )
+            lines = [
+                (0, 0, {"repartition_type": "base"}),
+                (0, 0, {"repartition_type": "tax", "account_id": account.id}),
+            ]
+            company.l10n_lk_sscl_tax_id = company.env["account.tax"].create(
+                {
+                    "name": name,
+                    "invoice_label": name,
+                    "description": _("Social Security Contribution Levy"),
+                    "amount_type": "percent",
+                    "amount": rate,
+                    "type_tax_use": "sale",
+                    "sequence": 0,  # before VAT
+                    "include_base_amount": True,  # VAT is charged on value + SSCL
+                    "tax_group_id": group.id,
+                    "company_id": company.id,
+                    "country_id": company.account_fiscal_country_id.id,
+                    "l10n_lk_is_sscl": True,
+                    "invoice_repartition_line_ids": lines,
+                    "refund_repartition_line_ids": lines,
+                }
+            )
+
+    def _l10n_lk_sscl_free_code(self):
+        self.ensure_one()
+        Account = self.env["account.account"].with_company(self)
+        for number in range(221500, 221600, 10):
+            if not Account.search_count([("company_ids", "in", self.ids), ("code", "=", str(number))], limit=1):
+                return str(number)
+        return "SSCL"
+
+    def _l10n_lk_sscl_apply_to_products(self):
+        """Add the SSCL tax to every product sold with a positive sales tax (VAT) of this company."""
+        self.ensure_one()
+        tax = self.l10n_lk_sscl_tax_id
+        if not tax:
+            return self.env["product.template"]
+        templates = (
+            self.env["product.template"]
+            .search([("sale_ok", "=", True), ("taxes_id.company_id", "=", self.id), ("taxes_id.amount", ">", 0)])
+            .filtered(lambda t: tax not in t.taxes_id)
+        )
+        templates.write({"taxes_id": [(4, tax.id)]})
+        return templates
+
     def _l10n_lk_vat_copy_label_list(self):
         """Return the cleaned list of copy-set labels (empty lines dropped)."""
         self.ensure_one()
         return [line.strip() for line in (self.l10n_lk_vat_copy_labels or "").splitlines() if line.strip()]
 
     # ── Constraints ──────────────────────────────────────────────────────────
+
+    @api.constrains("l10n_lk_sscl_rate", "l10n_lk_sscl_liable_percent")
+    def _check_l10n_lk_sscl(self):
+        for company in self:
+            if not (0 <= company.l10n_lk_sscl_rate <= 100 and 0 <= company.l10n_lk_sscl_liable_percent <= 100):
+                raise ValidationError(_("SSCL rate and liable turnover must be between 0 and 100 percent."))
 
     @api.constrains("l10n_lk_vat_rate")
     def _check_l10n_lk_vat_rate(self):

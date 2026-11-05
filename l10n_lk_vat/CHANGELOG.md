@@ -2,6 +2,30 @@
 
 All notable changes to this module. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [19.0.2.2.1] - 2026-11-03
+
+### Fixed
+- "Print as Tax Invoice" now follows the customer's TIN: not copied on duplicate (re-defaulted
+  from the customer), and draft customer invoices / credit notes are re-defaulted when the
+  customer's TIN changes. Posted documents are untouched.
+
+## [19.0.2.2.0] - 2026-10-12 - SSCL
+
+### Added
+- Social Security Contribution Levy: Settings > Sri Lanka VAT Compliance > SSCL creates an
+  "SSCL 2.5%" sales tax (own tax group and payable account) applied before VAT, so VAT is
+  charged on value + SSCL. "Add SSCL to all VAT products" puts it on the products.
+- Tax invoice print: Value of Goods / Services, SSCL, Total Value of Supply (including SSCL),
+  VAT, Total. Unchanged when no SSCL is charged.
+- `account.move.l10n_lk_sscl_amount` / `l10n_lk_sscl_amount_signed` (stored) and
+  `account.tax.l10n_lk_is_sscl` for reporting.
+
+## [19.0.2.1.0] - 2026-10-12
+
+### Added
+- "Deliver To" line in the purchaser box when the invoice delivery address differs from the
+  customer's invoice address (multi-location customers).
+
 ## [19.0.2.0.0] - 2026-10-08 - Gazette 2481/22 alignment
 
 Aligns the module with Gazette Extraordinary No. 2481/22 (27 March 2026, Annexure I),

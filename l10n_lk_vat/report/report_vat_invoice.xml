@@ -221,6 +221,20 @@
                                 o.partner_id.zip,
                             ]))"/>
                         </div>
+                        <!-- Delivery location, when the goods go to another address of the purchaser -->
+                        <t t-if="o.partner_shipping_id and o.partner_shipping_id != o.partner_id">
+                            <div style="margin-bottom: 6px;">
+                                <span style="color: #5a5a5a; font-size: 9pt;">Deliver To:</span>
+                                <t t-esc="' ' + ', '.join(filter(None, [
+                                    o.partner_shipping_id.name,
+                                    o.partner_shipping_id.street,
+                                    o.partner_shipping_id.street2,
+                                    o.partner_shipping_id.city,
+                                    o.partner_shipping_id.state_id.name,
+                                    o.partner_shipping_id.zip,
+                                ]))"/>
+                            </div>
+                        </t>
                         <div style="margin-top: 5px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Telephone No:</span>
                             <t t-esc="' ' + purchaser_phone"/>
@@ -296,7 +310,9 @@
             <!-- Gazette clause 4.1.g: Value of Supply with cents (2 decimal places).
                  Never rounded to whole rupees. -->
             <t t-set="r_net"   t-value="o.amount_untaxed"/>
-            <t t-set="r_vat"   t-value="o.amount_tax"/>
+            <!-- SSCL is part of the value of supply on which VAT is charged; it is not VAT -->
+            <t t-set="r_sscl"  t-value="o.l10n_lk_sscl_amount"/>
+            <t t-set="r_vat"   t-value="o.amount_tax - r_sscl"/>
             <t t-set="r_total" t-value="o.amount_total"/>
             <t t-set="th_style" t-value="'border: 1px solid #2a2a2a; padding: 10px 8px; text-align: center; font-size: 9.5pt; font-weight: bold; background: #f0f0f0;'"/>
             <t t-set="td_style" t-value="'border: 1px solid #2a2a2a; padding: 9px 8px; vertical-align: top;'"/>
@@ -392,16 +408,39 @@
                 </tbody>
 
                 <tbody>
+                    <!-- SSCL (only when charged): value before SSCL, then the levy -->
+                    <t t-if="r_sscl">
+                        <tr>
+                            <td t-att-colspan="ncols - 1"
+                                style="border: 1px solid #2a2a2a; padding: 9px 16px; font-size: 9.5pt;">
+                                Value of Goods / Services:
+                            </td>
+                            <td style="border: 1px solid #2a2a2a; border-left: none;
+                                       padding: 9px 10px; text-align: right; font-weight: 600;">
+                                <t t-esc="'{:,.2f}'.format(r_net)"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td t-att-colspan="ncols - 1"
+                                style="border: 1px solid #2a2a2a; border-top: none; padding: 9px 16px; font-size: 9.5pt;">
+                                <t t-esc="'Social Security Contribution Levy (SSCL @ {:g}%)'.format(o.company_id.l10n_lk_sscl_rate)"/>
+                            </td>
+                            <td style="border: 1px solid #2a2a2a; border-left: none; border-top: none;
+                                       padding: 9px 10px; text-align: right; font-weight: 600;">
+                                <t t-esc="'{:,.2f}'.format(r_sscl)"/>
+                            </td>
+                        </tr>
+                    </t>
                     <!-- Total Value of Supply -->
                     <tr>
                         <td t-att-colspan="ncols - 1"
-                            style="border: 1px solid #2a2a2a; padding: 9px 16px;
-                                   font-size: 9.5pt;">
-                            Total Value of Supply:
+                            t-attf-style="border: 1px solid #2a2a2a; padding: 9px 16px;
+                                   font-size: 9.5pt; #{'border-top: none;' if r_sscl else ''}">
+                            Total Value of Supply<t t-if="r_sscl"> (including SSCL)</t>:
                         </td>
-                        <td style="border: 1px solid #2a2a2a; border-left: none;
-                                   padding: 9px 10px; text-align: right; font-weight: 600;">
-                            <t t-esc="'{:,.2f}'.format(r_net)"/>
+                        <td t-attf-style="border: 1px solid #2a2a2a; border-left: none;
+                                   padding: 9px 10px; text-align: right; font-weight: 600; #{'border-top: none;' if r_sscl else ''}">
+                            <t t-esc="'{:,.2f}'.format(r_net + r_sscl)"/>
                         </td>
                     </tr>
                     <!-- VAT Amount -->
@@ -438,8 +477,8 @@
                  Odoo booked for this move).
             ════════════════════════════════════════════════════════════ -->
             <t t-if="is_foreign">
-                <t t-set="lkr_net"   t-value="abs(o.amount_untaxed_signed)"/>
-                <t t-set="lkr_vat"   t-value="abs(o.amount_tax_signed)"/>
+                <t t-set="lkr_net"   t-value="abs(o.amount_untaxed_signed + o.l10n_lk_sscl_amount_signed)"/>
+                <t t-set="lkr_vat"   t-value="abs(o.amount_tax_signed - o.l10n_lk_sscl_amount_signed)"/>
                 <t t-set="lkr_total" t-value="abs(o.amount_total_signed)"/>
                 <t t-set="fx_rate"
                    t-value="(1.0 / o.invoice_currency_rate) if o.invoice_currency_rate

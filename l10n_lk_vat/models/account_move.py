@@ -30,6 +30,22 @@ class AccountMove(models.Model):
         "goods or services originates, when it differs from where the invoice is issued. "
         "Printed only when set.",
     )
+    # ── SSCL charged on the document (kept apart from VAT everywhere) ─────────
+    l10n_lk_sscl_amount = fields.Monetary(
+        string="SSCL",
+        compute="_compute_l10n_lk_sscl_amount",
+        store=True,
+        currency_field="currency_id",
+        help="Social Security Contribution Levy charged on this document, in the document currency.",
+    )
+    l10n_lk_sscl_amount_signed = fields.Monetary(
+        string="SSCL Signed",
+        compute="_compute_l10n_lk_sscl_amount",
+        store=True,
+        currency_field="company_currency_id",
+        help="SSCL in company currency, negative on credit notes (same sign as Tax Signed).",
+    )
+
     l10n_lk_mode_of_payment = fields.Selection(
         selection=[
             ("cash", "Cash"),
@@ -63,6 +79,7 @@ class AccountMove(models.Model):
         store=True,
         readonly=False,
         precompute=True,
+        copy=False,  # a duplicate re-defaults from the customer's current Tax ID
         help="On: the document prints as a gazette TAX INVOICE / TAX CREDIT NOTE / TAX DEBIT NOTE "
         "with the purchaser's TIN.\n"
         "Off: the same gazette-style layout prints titled INVOICE / CREDIT NOTE / DEBIT NOTE "
@@ -194,6 +211,13 @@ class AccountMove(models.Model):
         return row[0] if row and row[0] else 0
 
     # ── Computed fields ──────────────────────────────────────────────────────
+
+    @api.depends("line_ids.tax_line_id", "line_ids.balance", "line_ids.amount_currency", "move_type")
+    def _compute_l10n_lk_sscl_amount(self):
+        for move in self:
+            lines = move.line_ids.filtered(lambda line: line.tax_line_id.l10n_lk_is_sscl)
+            move.l10n_lk_sscl_amount = move.direction_sign * sum(lines.mapped("amount_currency"))
+            move.l10n_lk_sscl_amount_signed = -sum(lines.mapped("balance"))
 
     @api.depends("move_type", "company_id.l10n_lk_vat_enabled")
     def _compute_show_taxable_supply_date(self):

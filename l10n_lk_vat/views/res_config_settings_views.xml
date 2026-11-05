@@ -20,6 +20,34 @@
                             </button>
                         </div>
                     </setting>
+                    <setting id="l10n_lk_sscl_enabled"
+                             string="Social Security Contribution Levy (SSCL)"
+                             help="Charge SSCL on customer invoices as its own tax line. VAT is computed on the value including SSCL, and both are reported separately.">
+                        <field name="l10n_lk_sscl_enabled"/>
+                        <div class="content-group mt-2" invisible="not l10n_lk_sscl_enabled">
+                            <div class="row">
+                                <label for="l10n_lk_sscl_rate" string="Rate on invoices (%)" class="col-lg-5 o_light_label"/>
+                                <field name="l10n_lk_sscl_rate" class="col-lg-3"/>
+                            </div>
+                            <div class="row">
+                                <label for="l10n_lk_sscl_liable_percent" string="Liable turnover (%)" class="col-lg-5 o_light_label"/>
+                                <field name="l10n_lk_sscl_liable_percent" class="col-lg-3"/>
+                            </div>
+                            <div class="text-muted">
+                                Liable turnover: manufacturers 85%, wholesale / retail 50%, services and importers 100%.
+                                Used to estimate the levy payable in the VAT &amp; SSCL reports.
+                            </div>
+                            <div class="row mt-1" invisible="not l10n_lk_sscl_tax_id">
+                                <label for="l10n_lk_sscl_tax_id" string="Sales tax" class="col-lg-5 o_light_label"/>
+                                <field name="l10n_lk_sscl_tax_id" class="col-lg-6"/>
+                            </div>
+                            <button type="object" name="action_l10n_lk_sscl_apply_to_products"
+                                    string="Add SSCL to Products" class="btn btn-link ps-0"
+                                    help="Save first. Adds the SSCL tax next to VAT on every product sold with VAT.">
+                                <i class="fa fa-arrow-right ms-1"/> Add SSCL to all VAT products
+                            </button>
+                        </div>
+                    </setting>
                 </block>
             </xpath>
         </field>
