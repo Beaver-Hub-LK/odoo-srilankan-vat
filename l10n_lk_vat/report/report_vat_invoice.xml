@@ -113,12 +113,12 @@
                                  letter-spacing: 2px;
                                  line-height: 1.25;
                                  white-space: nowrap;">
-                        <b t-esc="doc_title"/>
+                        <b t-out="doc_title"/>
                     </span>
                     <t t-if="copy_label">
                         <div style="margin-top: 6px; font-size: 10pt; font-weight: bold;
                                     letter-spacing: 1px; text-transform: uppercase;">
-                            <t t-esc="copy_label"/>
+                            <t t-out="copy_label"/>
                         </div>
                     </t>
                 </div>
@@ -148,7 +148,7 @@
                         </span>
                         <t t-if="o.invoice_date">
                             <span style="font-weight: 600; font-size: 10pt;">
-                                <t t-esc="' ' + o.invoice_date.strftime('%m/%d/%Y')"/>
+                                <t t-out="' ' + o.invoice_date.strftime('%m/%d/%Y')"/>
                             </span>
                         </t>
                     </div>
@@ -156,12 +156,12 @@
                 <div style="display: table-cell; width: 50%; padding-left: 3px; vertical-align: top;">
                     <div style="border: 1px solid #2a2a2a; padding: 9px 16px;">
                         <span style="color: #5a5a5a; font-size: 9pt;">
-                            <t t-if="is_credit_note"><t t-esc="tax_prefix"/>Credit Note No.:</t>
-                            <t t-elif="is_debit_note"><t t-esc="tax_prefix"/>Debit Note No.:</t>
-                            <t t-else=""><t t-esc="tax_prefix"/>Invoice No.:</t>
+                            <t t-if="is_credit_note"><t t-out="tax_prefix"/>Credit Note No.:</t>
+                            <t t-elif="is_debit_note"><t t-out="tax_prefix"/>Debit Note No.:</t>
+                            <t t-else=""><t t-out="tax_prefix"/>Invoice No.:</t>
                         </span>
                         <span style="font-weight: 600; font-size: 10pt;">
-                            <t t-esc="' ' + (o.name or '')"/>
+                            <t t-out="' ' + (o.name or '')"/>
                         </span>
                     </div>
                 </div>
@@ -173,17 +173,17 @@
                     <div style="border: 1px solid #2a2a2a; padding: 14px 16px; min-height: 132px;">
                         <div style="margin-bottom: 6px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Supplier's TIN:</span>
-                            <t t-esc="' ' + (o.company_id.vat or '')"/>
+                            <t t-out="' ' + (o.company_id.vat or '')"/>
                         </div>
                         <div style="margin-bottom: 6px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Supplier's Name:</span>
                             <span style="font-weight: 600;">
-                                <t t-esc="' ' + o.company_id.name"/>
+                                <t t-out="' ' + o.company_id.name"/>
                             </span>
                         </div>
                         <div style="margin-bottom: 6px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Address:</span>
-                            <t t-esc="' ' + ', '.join(filter(None, [
+                            <t t-out="' ' + ', '.join(filter(None, [
                                 o.company_id.street,
                                 o.company_id.street2,
                                 o.company_id.city,
@@ -193,7 +193,7 @@
                         </div>
                         <div style="margin-top: 5px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Telephone No:</span>
-                            <t t-esc="' ' + (o.company_id.phone or '')"/>
+                            <t t-out="' ' + (o.company_id.phone or '')"/>
                         </div>
                     </div>
                 </div>
@@ -202,18 +202,18 @@
                         <t t-if="is_tax_doc">
                             <div style="margin-bottom: 6px;">
                                 <span style="color: #5a5a5a; font-size: 9pt;">Purchaser's TIN:</span>
-                                <t t-esc="' ' + (o.partner_id.vat or o.commercial_partner_id.vat or 'N/A')"/>
+                                <t t-out="' ' + (o.partner_id.vat or o.commercial_partner_id.vat or 'N/A')"/>
                             </div>
                         </t>
                         <div style="margin-bottom: 6px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Purchaser's Name:</span>
                             <span style="font-weight: 600;">
-                                <t t-esc="' ' + o.partner_id.name"/>
+                                <t t-out="' ' + o.partner_id.name"/>
                             </span>
                         </div>
                         <div style="margin-bottom: 6px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Address:</span>
-                            <t t-esc="' ' + ', '.join(filter(None, [
+                            <t t-out="' ' + ', '.join(filter(None, [
                                 o.partner_id.street,
                                 o.partner_id.street2,
                                 o.partner_id.city,
@@ -225,7 +225,7 @@
                         <t t-if="o.partner_shipping_id and o.partner_shipping_id != o.partner_id">
                             <div style="margin-bottom: 6px;">
                                 <span style="color: #5a5a5a; font-size: 9pt;">Deliver To:</span>
-                                <t t-esc="' ' + ', '.join(filter(None, [
+                                <t t-out="' ' + ', '.join(filter(None, [
                                     o.partner_shipping_id.name,
                                     o.partner_shipping_id.street,
                                     o.partner_shipping_id.street2,
@@ -237,7 +237,7 @@
                         </t>
                         <div style="margin-top: 5px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Telephone No:</span>
-                            <t t-esc="' ' + purchaser_phone"/>
+                            <t t-out="' ' + purchaser_phone"/>
                         </div>
                     </div>
                 </div>
@@ -250,12 +250,12 @@
                         <span style="color: #5a5a5a; font-size: 9pt;">Date of Supply:</span>
                         <t t-if="o.taxable_supply_date">
                             <span style="font-weight: 600;">
-                                <t t-esc="' ' + o.taxable_supply_date.strftime('%m/%d/%Y')"/>
+                                <t t-out="' ' + o.taxable_supply_date.strftime('%m/%d/%Y')"/>
                             </span>
                         </t>
                         <t t-elif="o.invoice_date">
                             <span style="font-weight: 600;">
-                                <t t-esc="' ' + o.invoice_date.strftime('%m/%d/%Y')"/>
+                                <t t-out="' ' + o.invoice_date.strftime('%m/%d/%Y')"/>
                             </span>
                         </t>
                     </div>
@@ -264,7 +264,7 @@
                     <t t-if="o.l10n_lk_place_of_supply">
                         <div style="border: 1px solid #2a2a2a; padding: 9px 16px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Place of Supply:</span>
-                            <t t-esc="' ' + o.l10n_lk_place_of_supply"/>
+                            <t t-out="' ' + o.l10n_lk_place_of_supply"/>
                         </div>
                     </t>
                 </div>
@@ -277,7 +277,7 @@
                         <div style="border: 1px solid #2a2a2a; padding: 9px 16px;">
                             <span style="color: #5a5a5a; font-size: 9pt;">Original Invoice No.:</span>
                             <span style="font-weight: 600;">
-                                <t t-esc="' ' + (original_move.name or '')"/>
+                                <t t-out="' ' + (original_move.name or '')"/>
                             </span>
                         </div>
                     </div>
@@ -286,7 +286,7 @@
                             <span style="color: #5a5a5a; font-size: 9pt;">Original Invoice Date:</span>
                             <t t-if="original_move.invoice_date">
                                 <span style="font-weight: 600;">
-                                    <t t-esc="' ' + original_move.invoice_date.strftime('%m/%d/%Y')"/>
+                                    <t t-out="' ' + original_move.invoice_date.strftime('%m/%d/%Y')"/>
                                 </span>
                             </t>
                         </div>
@@ -334,7 +334,7 @@
                         <th t-att-style="th_style + ('width: 14%;' if has_discount else 'width: 16%;')">Unit Price</th>
                         <th t-if="has_discount" t-att-style="th_style + 'width: 8%;'">Disc. %</th>
                         <th t-att-style="th_style + 'width: 24%;'">
-                            Amount Excluding VAT (<t t-esc="amount_ccy"/>)
+                            Amount Excluding VAT (<t t-out="amount_ccy"/>)
                         </th>
                     </tr>
                 </thead>
@@ -351,25 +351,27 @@
                         <t t-if="line.display_type == 'product'">
                             <tr>
                                 <td t-att-style="td_style + 'text-align: center;'">
-                                    <t t-esc="line.product_id.default_code or ''"/>
+                                    <t t-out="line.product_id.default_code or ''"/>
                                 </td>
                                 <td t-att-style="td_style + 'padding: 9px 10px;'">
-                                    <span t-field="line.name"/>
+                                    <!-- Odoo 20: line.name holds only the extra description; label = product
+                                         name + description. The code is already in the Reference column. -->
+                                    <span t-field="line.with_context(display_default_code=False).label" t-options="{'widget': 'text'}"/>
                                 </td>
                                 <td t-att-style="td_style + 'text-align: center;'">
-                                    <t t-esc="'{:,.2f}'.format(line.quantity)"/>
+                                    <t t-out="'{:,.2f}'.format(line.quantity)"/>
                                     <t t-if="line.product_uom_id">
-                                        <t t-esc="' ' + line.product_uom_id.name"/>
+                                        <t t-out="' ' + line.product_uom_id.name"/>
                                     </t>
                                 </td>
                                 <td t-att-style="td_style + 'padding: 9px 10px; text-align: right;'">
-                                    <t t-esc="'{:,.2f}'.format(line._l10n_lk_vat_unit_price_excl())"/>
+                                    <t t-out="'{:,.2f}'.format(line._l10n_lk_vat_unit_price_excl())"/>
                                 </td>
                                 <td t-if="has_discount" t-att-style="td_style + 'text-align: right;'">
-                                    <t t-if="line.discount" t-esc="'{:,.2f}'.format(line.discount)"/>
+                                    <t t-if="line.discount" t-out="'{:,.2f}'.format(line.discount)"/>
                                 </td>
                                 <td t-att-style="td_style + 'padding: 9px 10px; text-align: right;'">
-                                    <t t-esc="'{:,.2f}'.format(line.price_subtotal)"/>
+                                    <t t-out="'{:,.2f}'.format(line.price_subtotal)"/>
                                 </td>
                             </tr>
                         </t>
@@ -417,17 +419,17 @@
                             </td>
                             <td style="border: 1px solid #2a2a2a; border-left: none;
                                        padding: 9px 10px; text-align: right; font-weight: 600;">
-                                <t t-esc="'{:,.2f}'.format(r_net)"/>
+                                <t t-out="'{:,.2f}'.format(r_net)"/>
                             </td>
                         </tr>
                         <tr>
                             <td t-att-colspan="ncols - 1"
                                 style="border: 1px solid #2a2a2a; border-top: none; padding: 9px 16px; font-size: 9.5pt;">
-                                <t t-esc="'Social Security Contribution Levy (SSCL @ {:g}%)'.format(o.company_id.l10n_lk_sscl_rate)"/>
+                                <t t-out="'Social Security Contribution Levy (SSCL @ {:g}%)'.format(o.company_id.l10n_lk_sscl_rate)"/>
                             </td>
                             <td style="border: 1px solid #2a2a2a; border-left: none; border-top: none;
                                        padding: 9px 10px; text-align: right; font-weight: 600;">
-                                <t t-esc="'{:,.2f}'.format(r_sscl)"/>
+                                <t t-out="'{:,.2f}'.format(r_sscl)"/>
                             </td>
                         </tr>
                     </t>
@@ -440,7 +442,7 @@
                         </td>
                         <td t-attf-style="border: 1px solid #2a2a2a; border-left: none;
                                    padding: 9px 10px; text-align: right; font-weight: 600; #{'border-top: none;' if r_sscl else ''}">
-                            <t t-esc="'{:,.2f}'.format(r_net + r_sscl)"/>
+                            <t t-out="'{:,.2f}'.format(r_net + r_sscl)"/>
                         </td>
                     </tr>
                     <!-- VAT Amount -->
@@ -448,11 +450,11 @@
                         <td t-att-colspan="ncols - 1"
                             style="border: 1px solid #2a2a2a; border-top: none;
                                    padding: 9px 16px; font-size: 9.5pt;">
-                            <t t-esc="'VAT Amount (Total Value of Supply @ {:g}%)'.format(o.company_id.l10n_lk_vat_rate)"/>
+                            <t t-out="'VAT Amount (Total Value of Supply @ {:g}%)'.format(o.company_id.l10n_lk_vat_rate)"/>
                         </td>
                         <td style="border: 1px solid #2a2a2a; border-left: none; border-top: none;
                                    padding: 9px 10px; text-align: right; font-weight: 600;">
-                            <t t-esc="'{:,.2f}'.format(r_vat)"/>
+                            <t t-out="'{:,.2f}'.format(r_vat)"/>
                         </td>
                     </tr>
                     <!-- Total Amount including VAT (bold) -->
@@ -464,7 +466,7 @@
                         </td>
                         <td style="border: 1px solid #2a2a2a; border-left: none; border-top: none;
                                    padding: 9px 10px; text-align: right; font-weight: bold;">
-                            <t t-esc="'{:,.2f}'.format(r_total)"/>
+                            <t t-out="'{:,.2f}'.format(r_total)"/>
                         </td>
                     </tr>
                 </tbody>
@@ -488,7 +490,7 @@
                         <td colspan="2"
                             style="border: 1px solid #2a2a2a; padding: 7px 16px; font-size: 9pt;
                                    background: #f0f0f0; font-weight: bold;">
-                            <t t-esc="'Amounts in Sri Lankan Rupees (LKR) - rate used: 1 %s = %s LKR (invoice date %s)' % (
+                            <t t-out="'Amounts in Sri Lankan Rupees (LKR) - rate used: 1 %s = %s LKR (invoice date %s)' % (
                                 o.currency_id.name, '{:,.4f}'.format(fx_rate),
                                 o.invoice_date.strftime('%m/%d/%Y') if o.invoice_date else '')"/>
                         </td>
@@ -500,7 +502,7 @@
                         </td>
                         <td style="border: 1px solid #2a2a2a; border-left: none; border-top: none;
                                    padding: 7px 10px; text-align: right; font-weight: 600; width: 24%;">
-                            <t t-esc="'{:,.2f}'.format(lkr_net)"/>
+                            <t t-out="'{:,.2f}'.format(lkr_net)"/>
                         </td>
                     </tr>
                     <tr>
@@ -510,7 +512,7 @@
                         </td>
                         <td style="border: 1px solid #2a2a2a; border-left: none; border-top: none;
                                    padding: 7px 10px; text-align: right; font-weight: 600;">
-                            <t t-esc="'{:,.2f}'.format(lkr_vat)"/>
+                            <t t-out="'{:,.2f}'.format(lkr_vat)"/>
                         </td>
                     </tr>
                     <tr>
@@ -520,7 +522,7 @@
                         </td>
                         <td style="border: 1px solid #2a2a2a; border-left: none; border-top: none;
                                    padding: 7px 10px; text-align: right; font-weight: bold;">
-                            <t t-esc="'{:,.2f}'.format(lkr_total)"/>
+                            <t t-out="'{:,.2f}'.format(lkr_total)"/>
                         </td>
                     </tr>
                 </table>
@@ -537,7 +539,7 @@
                         <t t-set="r_total_words" t-value="o.currency_id.amount_to_text(r_total)"/>
                         <t t-if="r_total_words">
                             <span style="font-weight: 600;">
-                                <t t-esc="' ' + r_total_words"/>
+                                <t t-out="' ' + r_total_words"/>
                             </span>
                         </t>
                     </div>
@@ -546,7 +548,7 @@
                     <span style="color: #5a5a5a; font-size: 9pt;">Mode of Payment:</span>
                     <t t-if="o.l10n_lk_mode_of_payment">
                         <span style="font-weight: 600;">
-                            <t t-esc="' ' + dict(o._fields['l10n_lk_mode_of_payment'].selection).get(
+                            <t t-out="' ' + dict(o._fields['l10n_lk_mode_of_payment'].selection).get(
                                 o.l10n_lk_mode_of_payment, '')"/>
                         </span>
                     </t>
@@ -563,12 +565,12 @@
                                 min-width: 220px;">
                         <t t-if="o.company_id.l10n_lk_vat_signatory_name">
                             <div style="font-weight: bold; font-size: 9.5pt;">
-                                <t t-esc="o.company_id.l10n_lk_vat_signatory_name"/>
+                                <t t-out="o.company_id.l10n_lk_vat_signatory_name"/>
                             </div>
                         </t>
                         <t t-if="o.company_id.l10n_lk_vat_signatory_designation">
                             <div style="font-size: 8.5pt; color: #555; margin-top: 2px;">
-                                <t t-esc="o.company_id.l10n_lk_vat_signatory_designation"/>
+                                <t t-out="o.company_id.l10n_lk_vat_signatory_designation"/>
                             </div>
                         </t>
                         <div style="font-size: 8pt; color: #888; margin-top: 3px;">
@@ -592,7 +594,7 @@
                 <span style="float: left;">
                     Page <span class="page"/> of <span class="topage"/>
                     <t t-if="o.company_id.l10n_lk_vat_footer_text">
-                        <t t-esc="' - ' + o.company_id.l10n_lk_vat_footer_text"/>
+                        <t t-out="' - ' + o.company_id.l10n_lk_vat_footer_text"/>
                     </t>
                 </span>
             </div>

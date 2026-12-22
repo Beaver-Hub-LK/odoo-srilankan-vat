@@ -1,7 +1,7 @@
 {
     "name": "Sri Lanka VAT Invoice Compliance",
     "countries": ["lk"],  # for discoverability; auto_install is False
-    "version": "19.0.2.2.1",
+    "version": "20.0.2.2.2",
     "category": "Accounting/Localizations",
     "summary": "Gazette 2481/22 compliant Tax Invoice, Credit Note & Debit Note for Sri Lanka VAT",
     "author": "Beaver Hub (Pvt) Ltd",
@@ -12,7 +12,7 @@
         "l10n_lk",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/vat_layout_wizard_views.xml",
         "wizard/l10n_lk_copy_invoice_views.xml",
         "views/res_config_settings_views.xml",

@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_l10n_lk_copy_invoice,l10n_lk.copy.invoice (Accountant),l10n_lk.copy.invoice,account.group_account_invoice,crud,
+access_l10n_lk_vat_layout_wizard,l10n_lk.vat.layout.wizard (Manager),l10n_lk.vat.layout.wizard,account.group_account_manager,crud,
+access_l10n_lk_reset_original_print,l10n_lk.reset.original.print (Manager),l10n_lk.reset.original.print,account.group_account_manager,crud,

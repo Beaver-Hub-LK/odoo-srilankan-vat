@@ -122,9 +122,15 @@ class ResCompany(models.Model):
             rate = company.l10n_lk_sscl_rate
             name = _("SSCL %s%%", f"{rate:g}")
             tax = company.l10n_lk_sscl_tax_id
+            price_mode = company._l10n_lk_sscl_price_mode()
             if tax:
+                vals = {}
                 if tax.amount != rate:
-                    tax.write({"amount": rate, "name": name, "invoice_label": name})
+                    vals.update({"amount": rate, "name": name, "invoice_label": name})
+                if tax.price_include_override != price_mode:
+                    vals["price_include_override"] = price_mode
+                if vals:
+                    tax.write(vals)
                 continue
             Account = company.env["account.account"]
             account = Account.search(
@@ -163,10 +169,22 @@ class ResCompany(models.Model):
                     "company_id": company.id,
                     "country_id": company.account_fiscal_country_id.id,
                     "l10n_lk_is_sscl": True,
+                    # Same price mode as the company's VAT: with VAT-inclusive prices SSCL must be
+                    # inclusive too, otherwise VAT is not charged on value + SSCL.
+                    "price_include_override": price_mode,
                     "invoice_repartition_line_ids": lines,
                     "refund_repartition_line_ids": lines,
                 }
             )
+
+    def _l10n_lk_sscl_price_mode(self):
+        """'tax_included' when the company's active VAT sales taxes are price-included, else 'tax_excluded'."""
+        self.ensure_one()
+        vat = self.env["account.tax"].search([
+            ("company_id", "=", self.id), ("type_tax_use", "=", "sale"), ("amount_type", "=", "percent"),
+            ("amount", ">", 0), ("l10n_lk_is_sscl", "=", False), ("active", "=", True),
+        ])
+        return "tax_included" if vat and all(t.price_include for t in vat) else "tax_excluded"
 
     def _l10n_lk_sscl_free_code(self):
         self.ensure_one()

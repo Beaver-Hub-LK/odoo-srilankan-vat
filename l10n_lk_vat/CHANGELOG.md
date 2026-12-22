@@ -2,6 +2,19 @@
 
 All notable changes to this module. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [20.0.2.2.2] - 2026-12-18
+
+### Fixed
+- Odoo 20 no longer renders `t-esc`: every value on the gazette print (dates, numbers, parties,
+  amounts, title) came out blank. All 44 `t-esc` in the report are now `t-out` (same escaping).
+- Description of Goods or Services was empty: Odoo 20 keeps only the extra description in
+  `line.name`; the product line now prints `label` (product name + description, without the code
+  already shown under Reference).
+- SSCL tax now follows the company's VAT price mode. With VAT-inclusive prices (e.g. a
+  price-included "Tax 18%") an SSCL tax created as tax-excluded left VAT computed on the value without SSCL;
+  SSCL is now created (and re-aligned on re-run) as tax-included in that case, so VAT is charged on
+  value + SSCL as the gazette requires.
+
 ## [19.0.2.2.1] - 2026-11-03
 
 ### Fixed
